@@ -55,6 +55,9 @@ func (l *CheckInLogic) CheckIn(req *types.CheckInRequest) (resp *types.CheckInRe
 	c = l.svcCtx.Config
 	webhookURL := l.svcCtx.Config.WebHookUrl
 	info, err := l.svcCtx.EnrollTableModel.FindOneByStudentId(l.ctx, req.StudentID)
+	if err != nil {
+		err = fmt.Errorf("该学号报名")
+	}
 	hour, _, _ := time.Now().Clock()
 	var time string
 	if hour >= 13 {

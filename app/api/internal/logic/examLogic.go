@@ -2,12 +2,13 @@ package logic
 
 import (
 	"context"
-	"github/lyr1cs/v0/oj-exam-backend/app/api/internal/distribute/load"
-
+	"fmt"
 	"github.com/zeromicro/go-zero/core/logx"
+	"github/lyr1cs/v0/oj-exam-backend/app/api/internal/distribute/load"
 	"github/lyr1cs/v0/oj-exam-backend/app/api/internal/svc"
 	"github/lyr1cs/v0/oj-exam-backend/app/api/internal/types"
 	"github/lyr1cs/v0/oj-exam-backend/common/constm"
+	"sync"
 )
 
 type ExamLogic struct {
@@ -27,14 +28,21 @@ func NewExamLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ExamLogic {
 
 func (l *ExamLogic) Exam(req *types.StartRequest) (resp *types.StartResponse, err error) {
 	// todo: add your logic here and delete this line
-	//userId := ctxinfo.GetIdFromCtx(l.ctx)
-	userId := load.InitRedisService.FindUserByToken(req.Token)
-	//model, err := l.CheckStrategy()
-	//if err != nil {
-	//
-	//}
+
+	userId, err := load.InitRedisService.FindUserByToken(req.Token)
+	if err != nil {
+		err = fmt.Errorf("二维码已过期")
+		return
+	}
+	if userId == "" {
+		err = fmt.Errorf("请输入正确的token")
+		return
+	}
+
+	var mu sync.Mutex
+	mu.Lock()
 	examUser := load.FindExamUser(l.svcCtx.Config.DB.DataSource, userId)
-	//examUser := l.DoStrategy(userId, model)
+	mu.Unlock()
 	resp = &types.StartResponse{
 		StudentID: userId,
 		Account:   examUser.Account,

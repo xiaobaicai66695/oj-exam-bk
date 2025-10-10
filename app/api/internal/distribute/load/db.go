@@ -29,7 +29,7 @@ type LoadService interface {
 	GetStrategy(key string) (constm.StrategyModel, error)
 	ChangeStrategy(model constm.StrategyModel) error
 	StoreToken(userID string, token string) error
-	FindUserByToken(token string) string
+	FindUserByToken(token string) (string, error)
 }
 type LoadDeploy struct {
 	Redis *redis.Redis
@@ -116,12 +116,12 @@ func (rs *LoadDeploy) StoreToken(userID string, token string) error {
 	if err := rs.Redis.Set(qrKey, userID); err != nil {
 		return fmt.Errorf("failed to push token to Redis: %w", err)
 	}
-	rs.Redis.Expire(qrKey, 3600)
+	rs.Redis.Expire(qrKey, 7200)
 	return nil
 }
 
-func (rs *LoadDeploy) FindUserByToken(token string) (userId string) {
+func (rs *LoadDeploy) FindUserByToken(token string) (userId string, err error) {
 	qrKey := constm.QR_TOKEN + token
-	userId, _ = rs.Redis.Get(qrKey)
+	userId, err = rs.Redis.Get(qrKey)
 	return
 }

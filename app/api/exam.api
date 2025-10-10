@@ -31,7 +31,7 @@ type CheckInRequest {
 	StudentID string `json:"student_id"`
 }
 type CheckInResponse {
-	QrBytes []byte `json:"qr"`
+	QrBytes []byte `json:"QrBytes"`
 }
 
 type CheckOutRequest {
