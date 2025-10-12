@@ -12,7 +12,7 @@ func NewGormDB(dns string) *gorm.DB {
 	if db != nil {
 		return db
 	}
-	db, _ := gorm.Open(mysql.Open(dns))
+	db, _ = gorm.Open(mysql.Open(dns))
 	return db
 }
 
@@ -35,8 +35,14 @@ func FindStudenIdtByAccountAndPassword(dns string, account string) string {
 	return student.StudentId
 }
 
-func SaveScore(dns string, studentId string, studentScore int) {
+func SaveMorningScore(dns string, studentId string, studentScore int) {
 	db := NewGormDB(dns)
-	db.Model(exam_account.Account{}).Where("student_id = ?", studentId).Update("score", studentScore)
+	db.Model(exam_account.Account{}).Where("student_id = ?", studentId).Update("morning_score", studentScore)
+	return
+}
+
+func SaveAfternoonScore(dns string, studentId string, studentScore int) {
+	db := NewGormDB(dns)
+	db.Model(exam_account.Account{}).Where("student_id = ?", studentId).Update("afternoon_score", studentScore)
 	return
 }

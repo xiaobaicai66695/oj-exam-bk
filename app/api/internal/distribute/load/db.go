@@ -116,7 +116,7 @@ func (rs *LoadDeploy) StoreToken(userID string, token string) error {
 	if err := rs.Redis.Set(qrKey, userID); err != nil {
 		return fmt.Errorf("failed to push token to Redis: %w", err)
 	}
-	rs.Redis.Expire(qrKey, 7200)
+	rs.Redis.Expire(qrKey, 23400)
 	return nil
 }
 

@@ -65,14 +65,16 @@ func (l *CheckOutLogic) CheckOut(req *types.CheckOutRequest) (resp *types.CheckO
 	for _, result := range response.Results {
 		if result.User.Username == req.Account {
 			score := result.TotalScore
-			load.SaveScore(l.svcCtx.Config.DB.DataSource, studentId, score)
+			//load.SaveScore(l.svcCtx.Config.DB.DataSource, studentId, score)
 			user, _ := l.svcCtx.EnrollTableModel.FindOneByStudentId(context.Background(), studentId)
 			hour, _, _ := time.Now().Clock()
 			var when string
-			if hour >= 13 {
+			if hour >= 15 {
 				when = "下午"
+				load.SaveAfternoonScore(l.svcCtx.Config.DB.DataSource, studentId, score)
 			} else {
 				when = "上午"
+				load.SaveMorningScore(l.svcCtx.Config.DB.DataSource, studentId, score)
 			}
 			userInfo := &CheckoutFeiShuMsg{
 				Userinfo: &Content{
